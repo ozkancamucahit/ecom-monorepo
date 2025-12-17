@@ -11,8 +11,18 @@ export class CreateProductRequest {
   @IsNumber()
   @Min(1)
   price: number;
-  
+
   @IsNumber()
   @Min(1)
   stock: number;
+}
+
+export class UpdateProductRequest {
+  name?: string;
+  description?: string;
+
+  @Min(1)
+  price?: number;
+  @IsNumber()
+  stock?: number;
 }
