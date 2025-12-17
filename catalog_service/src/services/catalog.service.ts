@@ -1,4 +1,5 @@
 import type { ICatalogRepository } from "../interfaces/catalog.repository.iterface.js";
+import { Product } from "../models/product.model.js";
 
 export class CatalogService {
   private _repository: ICatalogRepository;
@@ -6,12 +7,30 @@ export class CatalogService {
     this._repository = repository;
   }
 
-  createProduct(input: any) {}
+  async createProduct(input: any) {
+    const data = await this._repository.create(input);
+    if (!data.id) {
+      throw new Error("unable to create product");
+    }
+    return data;
+  }
 
-  updateProduct(input: any) {}
+  async updateProduct(input: any) {
+    const data = await this._repository.update(input);
+    return data;
+  }
 
-  getProducts(limit: number, offset: number) {}
-  getProduct(id: number) {}
+  async getProducts(limit: number, offset: number): Promise<Array<Product>> {
+    const list = await this._repository.find(limit, offset);
+    return list;
+  }
+  async getProduct(id: number) {
+    const product = await this._repository.findOne(id);
+    return product;
+  }
 
-  deleteProduct(id: number) {}
+  async deleteProduct(id: number) {
+    const product = await this._repository.delete(id);
+    return product;
+  }
 }
