@@ -1,20 +1,37 @@
+import { PrismaClient } from "@prisma/client";
 import type { ICatalogRepository } from "../interfaces/catalog.repository.iterface.js";
 import type { Product } from "../models/product.model.js";
 
 export class CatalogRepository implements ICatalogRepository {
-  create(data: Product): Promise<Product> {
-    throw new Error("Method not implemented.");
+  private _prisma: PrismaClient;
+
+  constructor() {
+    this._prisma = new PrismaClient();
   }
-  update(data: Product): Promise<Product> {
-    throw new Error("Method not implemented.");
+
+  async create(data: Product): Promise<Product> {
+    return this._prisma.product.create({ data: data });
   }
-  delete(data: any): Promise<Product> {
-    throw new Error("Method not implemented.");
+  async update(data: Product): Promise<Product> {
+    return this._prisma.product.update({
+      where: { id: data.id },
+      data: data,
+    });
   }
-  find(): Promise<Product[]> {
-    throw new Error("Method not implemented.");
+  async delete(id: any): Promise<Product> {
+    return this._prisma.product.delete({
+      where: { id: id },
+    });
   }
-  findOne(id: number): Promise<Product> {
-    throw new Error("Method not implemented.");
+  async find(limit: number = 10, offset: number = 0): Promise<Product[]> {
+    return this._prisma.product.findMany({
+      take: limit,
+      skip: offset,
+    });
+  }
+  async findOne(id: number): Promise<Product> {
+    return this._prisma.product.findUniqueOrThrow({
+      where: { id: id },
+    });
   }
 }
