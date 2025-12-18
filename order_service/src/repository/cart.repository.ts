@@ -1,7 +1,17 @@
+import { DB } from "../db/dbConnection";
+import { carts } from "../db/schema";
 import { CartRepositoryType } from "../types/repository.type";
 
 const createCart = async (input: any): Promise<{}> => {
-  return Promise.resolve({ message: "fake create response", input });
+  const result = await DB.insert(carts)
+    .values({
+      customerId: 123,
+    })
+    .returning({ cartId: carts.id });
+
+  console.log(result);
+
+  return Promise.resolve({ message: "fake create response", result });
 };
 const findCart = async (): Promise<{}> => {
   return Promise.resolve({});
