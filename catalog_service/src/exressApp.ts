@@ -1,9 +1,11 @@
 import express from "express";
-import router from "./api/catalog.routes";
+import catalogRouter from "./api/catalog.routes";
+import { httpLogger, HandleErrorWithLogger } from "./utils";
 
 const app = express();
 app.use(express.json());
-
-app.use("/", router);
+app.use(httpLogger)
+app.use(catalogRouter);
+app.use(HandleErrorWithLogger)
 
 export default app;

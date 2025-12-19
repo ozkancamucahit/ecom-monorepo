@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
-import type { ICatalogRepository } from "../interfaces/catalog.repository.iterface.js";
-import type { Product } from "../models/product.model.js";
+import type { ICatalogRepository } from "../interfaces/catalog.repository.iterface";
+import type { Product } from "../models/product.model";
+import { NotFoundError } from "../utils/index";
 
 export class CatalogRepository implements ICatalogRepository {
   private _prisma: PrismaClient;
@@ -30,8 +31,12 @@ export class CatalogRepository implements ICatalogRepository {
     });
   }
   async findOne(id: number): Promise<Product> {
-    return this._prisma.product.findUniqueOrThrow({
+    const product = await this._prisma.product.findUnique({
       where: { id: id },
     });
+    if (!product){
+      throw new NotFoundError("product not found")
+    }
+    return Promise.resolve(product);
   }
 }

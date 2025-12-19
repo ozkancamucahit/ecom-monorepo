@@ -13,8 +13,8 @@ datasource db {
 
 model Product {
   id          Int    @id @default(autoincrement())
-  name        String @db.Char(64)
-  description String @db.Char(4096)
+  name        String @db.VarChar(64)
+  description String @db.VarChar(4096)
   price       Float
   stock       Int
 }
