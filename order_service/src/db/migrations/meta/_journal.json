@@ -8,6 +8,13 @@
       "when": 1766085029841,
       "tag": "0000_cold_gambit",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1766162860879,
+      "tag": "0001_flaky_white_queen",
+      "breakpoints": true
     }
   ]
 }

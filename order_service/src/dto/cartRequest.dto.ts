@@ -9,7 +9,7 @@ export const CartRequestSchema = Type.Object({
 export type CartRequestInput = Static<typeof CartRequestSchema>;
 
 export const CartEditRequestSchema = Type.Object({
-  id: Type.Required(Type.Integer()),
-  quantiy: Type.Required(Type.Integer()),
+  id: Type.Integer(),
+  quantiy: Type.Integer(),
 });
 export type CartEditRequestInput = Static<typeof CartEditRequestSchema>;

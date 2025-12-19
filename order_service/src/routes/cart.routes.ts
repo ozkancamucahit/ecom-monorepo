@@ -33,7 +33,7 @@ router.post(
 
 router.get("/cart", async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const response = await service.GetCart(req.body, repo);
+    const response = await service.GetCart(req.body.customerId, repo);
     return res.status(201).json(response);
   } catch (error) {
     const err = error as Error;
@@ -42,10 +42,17 @@ router.get("/cart", async (req: Request, res: Response, next: NextFunction) => {
 });
 
 router.patch(
-  "/cart/:id",
+  "/cart/:lineItemId",
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const response = await service.EditCart(req.body, repo);
+      const lineItemId = req.params.lineItemId;
+      const response = await service.EditCart(
+        {
+          id: +lineItemId,
+          quantiy: req.body.qty,
+        },
+        repo
+      );
       return res.status(201).json(response);
     } catch (error) {
       const err = error as Error;
@@ -55,10 +62,11 @@ router.patch(
 );
 
 router.delete(
-  "/cart/:id",
+  "/cart/:lineItemId",
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const response = await service.DeleteCart(req.body, repo);
+      const lineItemId = req.params.lineItemId;
+      const response = await service.DeleteCart(+lineItemId, repo);
       return res.status(201).json(response);
     } catch (error) {
       const err = error as Error;
