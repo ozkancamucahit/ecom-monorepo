@@ -1,6 +1,18 @@
+import { CartRequestInput } from "../dto/cartRequest.dto";
 import { CartRepositoryType } from "../types/repository.type";
+import { GetProductDetails } from "../utils/broker";
 
-export const CreateCart = async (input: any, repo: CartRepositoryType) => {
+export const CreateCart = async (
+  input: CartRequestInput,
+  repo: CartRepositoryType
+) => {
+  // call catalog service
+  const productDetails = await GetProductDetails(input.productId);
+
+  if (productDetails.stock < input.quantiy) {
+    throw new Error("product is out of stock");
+  }
+
   const data = await repo.create(input);
   return data;
 };

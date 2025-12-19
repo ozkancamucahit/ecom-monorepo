@@ -1,6 +1,8 @@
 import expres, { Request, Response, NextFunction } from "express";
 import * as service from "../service/cart.service";
-import * as repository from "../repository/cart.repository"
+import * as repository from "../repository/cart.repository";
+import { ValidateRequest } from "../utils/validator";
+import { CartRequestInput, CartRequestSchema } from "../dto/cartRequest.dto";
 
 const router = expres.Router();
 
@@ -10,7 +12,17 @@ router.post(
   "/cart",
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const response = await service.CreateCart(req.body, repo);
+      const error = ValidateRequest<CartRequestInput>(
+        req.body,
+        CartRequestSchema
+      );
+      if (error) {
+        return res.status(400).json({ error });
+      }
+      const response = await service.CreateCart(
+        req.body as CartRequestInput,
+        repo
+      );
       return res.status(201).json(response);
     } catch (error) {
       const err = error as Error;
