@@ -26,7 +26,7 @@ router.post(
       return res.status(201).json(response);
     } catch (error) {
       const err = error as Error;
-      return res.status(500).json(err.message);
+      return next(error);
     }
   }
 );
