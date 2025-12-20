@@ -3,6 +3,7 @@ import * as service from "../service/cart.service";
 import * as repository from "../repository/cart.repository";
 import { ValidateRequest } from "../utils/validator";
 import { CartRequestInput, CartRequestSchema } from "../dto/cartRequest.dto";
+import { RequestAuthorizer } from "./middleware";
 
 const router = expres.Router();
 
@@ -10,8 +11,15 @@ const repo = repository.CartRepository;
 
 router.post(
   "/cart",
+  RequestAuthorizer,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const user = req.user;
+      if (!user) {
+        next(new Error("User not found"));
+        return;
+      }
+
       const error = ValidateRequest<CartRequestInput>(
         req.body,
         CartRequestSchema
@@ -19,8 +27,13 @@ router.post(
       if (error) {
         return res.status(400).json({ error });
       }
+
+      const input: CartRequestInput = req.body;
       const response = await service.CreateCart(
-        req.body as CartRequestInput,
+        {
+          ...input,
+          customerId: user.id,
+        },
         repo
       );
       return res.status(201).json(response);
@@ -31,46 +44,70 @@ router.post(
   }
 );
 
-router.get("/cart", async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const response = await service.GetCart(req.body.customerId, repo);
-    return res.status(201).json(response);
-  } catch (error) {
-    const err = error as Error;
-    return res.status(500).json(err.message);
+router.get(
+  "/cart",
+  RequestAuthorizer,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const user = req.user;
+      if (!user) {
+        next(new Error("User not found"));
+        return;
+      }
+      const response = await service.GetCart(user.id, repo);
+      return res.status(200).json(response);
+    } catch (error) {
+      next(error);
+    }
   }
-});
+);
 
 router.patch(
   "/cart/:lineItemId",
+  RequestAuthorizer,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const lineItemId = req.params.lineItemId;
+      const user = req.user;
+      if (!user) {
+        next(new Error("User not found"));
+        return;
+      }
+
+      const liteItemId = req.params.lineItemId;
       const response = await service.EditCart(
         {
-          id: +lineItemId,
+          id: +liteItemId,
           quantiy: req.body.qty,
+          customerId: user.id,
         },
         repo
       );
-      return res.status(201).json(response);
+      return res.status(200).json(response);
     } catch (error) {
-      const err = error as Error;
-      return res.status(500).json(err.message);
+      next(error);
     }
   }
 );
 
 router.delete(
   "/cart/:lineItemId",
+  RequestAuthorizer,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const lineItemId = req.params.lineItemId;
-      const response = await service.DeleteCart(+lineItemId, repo);
-      return res.status(201).json(response);
+      const user = req.user;
+      if (!user) {
+        next(new Error("User not found"));
+        return;
+      }
+      const liteItemId = req.params.lineItemId;
+      console.log(liteItemId);
+      const response = await service.DeleteCart(
+        { customerId: user.id, id: +liteItemId },
+        repo
+      );
+      return res.status(200).json(response);
     } catch (error) {
-      const err = error as Error;
-      return res.status(500).json(err.message);
+      next(error);
     }
   }
 );
