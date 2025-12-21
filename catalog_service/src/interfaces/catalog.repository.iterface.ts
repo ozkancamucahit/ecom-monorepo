@@ -6,4 +6,5 @@ export interface ICatalogRepository {
   delete(data: any);
   find(limit: number, offset: number): Promise<Product[]>;
   findOne(id: number): Promise<Product>;
+  findStock(ids: number[]): Promise<Product[]>;
 }

@@ -39,4 +39,14 @@ export class CatalogRepository implements ICatalogRepository {
     }
     return Promise.resolve(product);
   }
+
+  findStock(ids: number[]): Promise<Product[]> {
+    return this._prisma.product.findMany({
+      where: {
+        id: {
+          in: ids,
+        },
+      },
+    });
+  }
 }
