@@ -34,7 +34,7 @@ export const CreateOrder = async (
     } as OrderLineItemType);
   });
 
-  const orderNumber = Math.floor(Math.random() * 1000000);
+  const orderNumber = Math.floor(Math.random() * 1_000_000);
 
   // create order with line items
   const orderInput: OrderWithLineItems = {

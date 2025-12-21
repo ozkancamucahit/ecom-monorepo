@@ -1,10 +1,8 @@
 import express, { Request, Response, NextFunction } from "express";
-import cors from "cors";
 import orderRoutes from "./routes/order.routes";
 import cartRoutes from "./routes/cart.routes";
-import { HandleErrorWithLogger, httpLogger, logger } from "./utils";
-import { MessageBroker } from "./utils/broker";
-import { Consumer, Producer } from "kafkajs";
+import { HandleErrorWithLogger, httpLogger } from "./utils";
+import { InitializeBroker } from "./service/broker.service";
 
 export const ExpressApp = async () => {
   const app = express();
@@ -13,22 +11,7 @@ export const ExpressApp = async () => {
 
   app.use(httpLogger);
 
-  const producer = await MessageBroker.connectProducer<Producer>();
-
-  producer.on("producer.connect", () => {
-    console.log("Producer connected");
-  });
-
-  const consumer = await MessageBroker.connectConsumer<Consumer>();
-
-  consumer.on("consumer.connect", () => {
-    console.log("consumer connected");
-  });
-
-  await MessageBroker.subscribe((message) => {
-    console.log("Consumer received message");
-    console.log("Message received", message);
-  }, "OrderEvents");
+  await InitializeBroker();
 
   app.use(orderRoutes);
   app.use(cartRoutes);
