@@ -15,6 +15,13 @@
       "when": 1766162860879,
       "tag": "0001_flaky_white_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1766309803479,
+      "tag": "0002_lumpy_natasha_romanoff",
+      "breakpoints": true
     }
   ]
 }
