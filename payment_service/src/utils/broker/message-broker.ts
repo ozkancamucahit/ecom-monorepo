@@ -1,7 +1,7 @@
 import { Consumer, Kafka, logLevel, Partitioners, Producer } from "kafkajs";
 import { MessageBrokerType, MessageHandler, PublishType } from "./broker.type";
 import { logger } from "../logger";
-import { MessageType, OrderEvent, TOPIC_TYPE } from "../../types";
+import { MessageType, PaymentEvent, TOPIC_TYPE } from "../../types";
 
 const CLIENT_ID = process.env.CLIENT_ID || "order-service";
 const GROUP_ID = process.env.GROUP_ID || "order-service-group";
@@ -42,12 +42,16 @@ const connectProducer = async <T>(): Promise<T> => {
   await createTopic(["OrderEvents"]);
 
   if (producer) {
+    logger.info("producer already connected with existing connection");
     return producer as unknown as T;
   }
+
   producer = kafka.producer({
     createPartitioner: Partitioners.DefaultPartitioner,
   });
+
   await producer.connect();
+  logger.info("producer connected with a new connection");
   return producer as unknown as T;
 };
 
@@ -69,6 +73,7 @@ const publish = async (data: PublishType): Promise<boolean> => {
       },
     ],
   });
+  logger.info("publishing result", result);
   return result.length > 0;
 };
 
@@ -105,7 +110,7 @@ const subscribe = async (
       if (message.key && message.value) {
         const inputMessage: MessageType = {
           headers: message.headers,
-          event: message.key.toString() as OrderEvent,
+          event: message.key.toString() as PaymentEvent,
           data: message.value ? JSON.parse(message.value.toString()) : null,
         };
         await messageHandler(inputMessage);
