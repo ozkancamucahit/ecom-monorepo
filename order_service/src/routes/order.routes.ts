@@ -79,9 +79,9 @@ router.delete(
   }
 );
 
-router.get("/orders/:id/checkout", async (req: Request, res: Response) => {
-  const orderId = parseInt(req.params.id);
-  const response = await service.CheckoutOrder(orderId, repo);
+router.get("/orders/:orderNumber/checkout", async (req: Request, res: Response) => {
+  const orderNumber = parseInt(req.params.orderNumber);
+  const response = await service.CheckoutOrder(orderNumber, repo);
   return res.status(200).json(response);
 });
 

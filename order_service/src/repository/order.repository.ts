@@ -6,6 +6,7 @@ import { OrderWithLineItems } from "../dto/orderRequest.dto";
 export type OrderRepositoryType = {
   createOrder: (lineItem: OrderWithLineItems) => Promise<number>;
   findOrder: (id: number) => Promise<OrderWithLineItems | null>;
+  findOrderByNumber: (orderNumber: number) => Promise<OrderWithLineItems | null>;
   updateOrder: (id: number, status: string) => Promise<OrderWithLineItems>;
   deleteOrder: (id: number) => Promise<boolean>;
   findOrdersByCustomerId: (customerId: number) => Promise<OrderWithLineItems[]>;
@@ -38,6 +39,21 @@ const createOrder = async (lineItem: OrderWithLineItems): Promise<number> => {
   }
 
   return id;
+};
+
+const findOrderByNumber = async (orderNumber: number): Promise<OrderWithLineItems | null> => {
+  const order = await DB.query.orders.findFirst({
+    where: (orders, { eq }) => eq(orders.orderNumber, orderNumber),
+    with: {
+      lineItems: true,
+    },
+  });
+
+  if (!order) {
+    throw new Error("Order not found");
+  }
+
+  return order as unknown as OrderWithLineItems;
 };
 
 const findOrder = async (id: number): Promise<OrderWithLineItems | null> => {
@@ -94,6 +110,7 @@ const findOrdersByCustomerId = async (
 export const OrderRepository: OrderRepositoryType = {
   createOrder,
   findOrder,
+  findOrderByNumber,
   updateOrder,
   deleteOrder,
   findOrdersByCustomerId,
