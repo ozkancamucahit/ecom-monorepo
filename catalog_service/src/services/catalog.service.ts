@@ -1,5 +1,6 @@
 import { ICatalogRepository } from "../interfaces/catalog.repository.iterface";
 import { OrderWithLineItems } from "../types/message.type";
+import { AppEventListener } from "../utils/AppEventListener";
 
 export class CatalogService {
   private _repository: ICatalogRepository;
@@ -13,6 +14,11 @@ export class CatalogService {
     if (!data.id) {
       throw new Error("unable to create product");
     }
+
+    AppEventListener.instance.notify({
+      event: "createProduct",
+      data,
+    });
     return data;
   }
 
@@ -22,6 +28,10 @@ export class CatalogService {
       throw new Error("unable to update product");
     }
     // emit event to update record in Elastic search
+    AppEventListener.instance.notify({
+      event: "updateProduct",
+      data,
+    });
     return data;
   }
 
@@ -39,7 +49,16 @@ export class CatalogService {
 
   async deleteProduct(id: number) {
     const response = await this._repository.delete(id);
+
+    if (!response) {
+      throw new Error("unable to delete product");
+    }
+
     // delete record from Elastic search
+    AppEventListener.instance.notify({
+      event: "deleteProduct",
+      data: { id },
+    });
     return response;
   }
 

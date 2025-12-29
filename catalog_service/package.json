@@ -13,6 +13,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@elastic/elasticsearch": "8.17",
     "@prisma/client": "5.8.0",
     "@sinclair/typebox": "0.32.30",
     "@types/node": "20.8.10",
