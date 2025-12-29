@@ -62,8 +62,9 @@ router.get(
     try {
       const limit = Number(req.query["limit"]) || 10;
       const offset = Number(req.query["offset"]) || 0;
+      const search = req.query["search"] as string;
 
-      const data = await catalogService.getProducts(limit, offset);
+      const data = await catalogService.getProducts(limit, offset, search);
       return res.status(200).json(data);
     } catch (error) {
       const err = error as Error;

@@ -1,6 +1,7 @@
 import { ICatalogRepository } from "../interfaces/catalog.repository.iterface";
 import { OrderWithLineItems } from "../types/message.type";
 import { AppEventListener } from "../utils/AppEventListener";
+import { ElasticSearchService } from "./elasticsearchService";
 
 export class CatalogService {
   private _repository: ICatalogRepository;
@@ -36,8 +37,10 @@ export class CatalogService {
   }
 
   // instead of this we will get product from Elastic search
-  async getProducts(limit: number, offset: number) {
-    const products = await this._repository.find(limit, offset);
+  async getProducts(limit: number, offset: number, search: string) {
+    const elkService = new ElasticSearchService();
+    const products = await elkService.searchProduct(search);
+    // const products = await this._repository.find(limit, offset);
 
     return products;
   }
